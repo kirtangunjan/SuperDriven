@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SuperDriven – AI Hiring Platform Prototype</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface": "#f8f9ff",
+          "background": "#f8f9ff",
+          "on-primary-fixed": "#0f0069",
+          "on-primary-fixed-variant": "#3323cc",
+          "tertiary-container": "#006e4b",
+          "surface-container": "#e5eeff",
+          "surface-container-high": "#dce9ff",
+          "on-surface-variant": "#464555",
+          "error": "#ba1a1a",
+          "surface-bright": "#f8f9ff",
+          "inverse-surface": "#213145",
+          "on-primary-container": "#dad7ff",
+          "primary-fixed": "#e2dfff",
+          "on-primary": "#ffffff",
+          "error-container": "#ffdad6",
+          "inverse-primary": "#c3c0ff",
+          "on-tertiary-container": "#67f4b7",
+          "on-secondary-container": "#fffbff",
+          "secondary-fixed-dim": "#d2bbff",
+          "secondary-fixed": "#eaddff",
+          "primary-fixed-dim": "#c3c0ff",
+          "outline-variant": "#c7c4d8",
+          "on-surface": "#0b1c30",
+          "outline": "#777587",
+          "primary": "#3525cd",
+          "surface-container-highest": "#d3e4fe",
+          "secondary-container": "#8a4cfc",
+          "on-secondary": "#ffffff",
+          "on-tertiary-fixed-variant": "#005236",
+          "primary-container": "#4f46e5",
+          "inverse-on-surface": "#eaf1ff",
+          "surface-container-lowest": "#ffffff",
+          "surface-tint": "#4d44e3",
+          "surface-dim": "#cbdbf5",
+          "tertiary-fixed-dim": "#4edea3",
+          "on-tertiary-fixed": "#002113",
+          "secondary": "#712ae2",
+          "on-error-container": "#93000a",
+          "on-secondary-fixed-variant": "#5a00c6",
+          "on-secondary-fixed": "#25005a",
+          "surface-container-low": "#eff4ff",
+          "on-tertiary": "#ffffff",
+          "on-background": "#0b1c30",
+          "tertiary-fixed": "#6ffbbe",
+          "surface-variant": "#d3e4fe",
+          "on-error": "#ffffff",
+          "tertiary": "#005338"
+        },
+        fontFamily: { "headline": ["Inter"], "body": ["Inter"], "label": ["Inter"] },
+        borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+      },
+    },
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .ai-gradient { background: linear-gradient(135deg, #3525cd 0%, #712ae2 100%); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c7c4d8; border-radius: 10px; }
+  .screen { display: none; }
+  .screen.active { display: flex; }
+  .nav-link { transition: all 0.15s ease; }
+  .nav-link.active { color: #4f46e5; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .card-hover { transition: all 0.2s ease; }
+  .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(53,37,205,0.08); }
+  .kanban-card { cursor: grab; }
+  .kanban-card:active { cursor: grabbing; }
+  .badge-ai { background: linear-gradient(135deg, #e2dfff, #eaddff); color: #3323cc; }
+  .tag { background: #e5eeff; color: #464555; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 4px; }
+  .notification-dot { width: 8px; height: 8px; background: #ba1a1a; border-radius: 50%; border: 2px solid white; position: absolute; top: 6px; right: 6px; }
+  .progress-bar { height: 4px; border-radius: 2px; background: #e5eeff; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #3525cd, #712ae2); }
+  .ai-indicator { width: 2px; background: linear-gradient(180deg, #3525cd, #712ae2); border-radius: 1px; }
+  input, textarea, select { outline: none; }
+  input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+  .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); }
+  .chip-success { background: #6ffbbe; color: #002113; }
+  .chip-warn { background: #fff3cd; color: #664d03; }
+  .chip-error { background: #ffdad6; color: #93000a; }
+  .chip-neutral { background: #e5eeff; color: #464555; }
+  .fab { position: fixed; bottom: 32px; right: 32px; z-index: 100; }
+  .fab-btn { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; transition: all 0.2s; box-shadow: 0 8px 32px rgba(53,37,205,0.35); }
+  .fab-btn:hover { transform: scale(1.05); }
+  .tooltip { position: absolute; background: #0b1c30; color: white; font-size: 11px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+  .fab-btn:hover .tooltip { opacity: 1; }
+  .stage-col { min-width: 300px; max-width: 300px; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+  .screen.active { animation: slideIn 0.2s ease; }
+  select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+</style>
+</head>
+<body class="bg-surface text-on-surface overflow-x-hidden min-h-screen">
+
+<!-- ============================== SIDEBAR ============================== -->
+<aside id="sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low flex flex-col p-4 gap-1 z-50">
+  <div class="mb-8 px-2 mt-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl ai-gradient flex items-center justify-center text-white shadow-lg flex-shrink-0">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">bolt</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tighter text-on-surface leading-tight">SuperDriven</h1>
+        <p class="text-[10px] uppercase tracking-widest text-outline font-bold">AI Hiring Platform</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 flex flex-col gap-1">
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="dashboard" onclick="navigate('dashboard')">
+      <span class="material-symbols-outlined text-[20px]">dashboard</span>
+      <span class="text-sm font-medium tracking-tight">Dashboard</span>
+    </a>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="create-job" onclick="navigate('create-job')">
+      <span class="material-symbols-outlined text-[20px]">add_box</span>
+      <span class="text-sm font-medium tracking-tight">Create a Job</span>
+    </a>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="my-jobs" onclick="navigate('my-jobs')">
+      <span class="material-symbols-outlined text-[20px]">work</span>
+      <span class="text-sm font-medium tracking-tight">My Jobs</span>
+    </a>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="pipeline" onclick="navigate('pipeline')">
+      <span class="material-symbols-outlined text-[20px]">view_kanban</span>
+      <span class="text-sm font-medium tracking-tight">Hiring Pipeline</span>
+    </a>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="configure" onclick="navigate('configure')">
+      <span class="material-symbols-outlined text-[20px]">settings_input_component</span>
+      <span class="text-sm font-medium tracking-tight">Configure Rounds</span>
+    </a>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="interviewers" onclick="navigate('interviewers')">
+      <span class="material-symbols-outlined text-[20px]">group</span>
+      <span class="text-sm font-medium tracking-tight">Manage Interviewer</span>
+    </a>
+
+    <div class="mt-3 mb-1 px-3">
+      <p class="text-[9px] uppercase tracking-widest text-outline font-bold">Account</p>
+    </div>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="company-profile" onclick="navigate('company-profile')">
+      <span class="material-symbols-outlined text-[20px]">business</span>
+      <span class="text-sm font-medium tracking-tight">Company Profile</span>
+    </a>
+    <a class="nav-link flex items-center gap-3 px-3 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest rounded-lg" data-screen="notifications" onclick="navigate('notifications')">
+      <span class="material-symbols-outlined text-[20px]">notifications</span>
+      <span class="text-sm font-medium tracking-tight">Notifications</span>
+      <span class="ml-auto bg-error text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">4</span>
+    </a>
+  </nav>
+
+  <div class="mt-auto p-4 bg-primary/5 rounded-2xl border border-primary/10">
+    <p class="text-xs font-bold text-on-surface mb-1">Power up your hiring</p>
+    <p class="text-[10px] text-on-surface-variant leading-relaxed mb-3">Get unlimited AI screenings and priority candidate matching.</p>
+    <button class="w-full py-2 px-4 ai-gradient text-white text-xs font-bold rounded-lg shadow-md hover:opacity-90 transition-all">Upgrade to Pro</button>
+  </div>
+</aside>
+
+<!-- ============================== MAIN WRAPPER ============================== -->
+<div class="ml-64 min-h-screen flex flex-col">
+
+  <!-- TOP NAV -->
+  <header class="sticky top-0 z-40 w-full glass border-b border-outline-variant/20 h-16 px-8 flex justify-between items-center flex-shrink-0">
+    <div class="flex items-center gap-4 flex-1 max-w-lg">
+      <div class="relative w-full">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+        <input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-sm transition-all" placeholder="Search candidates, jobs…" type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-5">
+      <button class="relative p-2 text-outline hover:text-primary transition-colors" onclick="navigate('notifications')">
+        <span class="material-symbols-outlined">notifications</span>
+        <span class="notification-dot"></span>
+      </button>
+      <button class="p-2 text-outline hover:text-primary transition-colors">
+        <span class="material-symbols-outlined">help_outline</span>
+      </button>
+      <div class="h-8 w-px bg-outline-variant/30"></div>
+      <button class="flex items-center gap-2 px-4 py-2 bg-primary-container text-white text-sm font-semibold rounded-lg shadow-sm hover:opacity-90 transition-opacity" onclick="navigate('create-job')">
+        <span class="material-symbols-outlined text-sm">add</span> Create Job
+      </button>
+      <div class="flex items-center gap-2.5">
+        <div class="text-right hidden sm:block">
+          <p class="text-xs font-bold text-on-surface leading-none">Alex Rivera</p>
+          <p class="text-[10px] text-on-surface-variant font-medium">Talent Acquisition</p>
+        </div>
+        <div class="w-9 h-9 rounded-full ai-gradient flex items-center justify-center text-white text-xs font-bold ring-2 ring-white shadow-sm">AR</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================== SCREEN: DASHBOARD ====================== -->
+  <div id="screen-dashboard" class="screen active flex-col p-8 max-w-7xl mx-auto w-full space-y-8">
+    <div class="flex justify-between items-end">
+      <div>
+        <h2 class="text-2xl font-bold text-on-surface tracking-tight">Hiring Dashboard</h2>
+        <p class="text-on-surface-variant text-sm mt-1">Review your recruitment pipeline and AI-powered insights.</p>
+      </div>
+      <div class="bg-surface-container-low px-3 py-1.5 rounded-lg flex items-center gap-2 text-xs font-medium text-on-surface-variant border border-outline-variant/10 cursor-pointer hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined text-sm">calendar_today</span>
+        Last 30 Days
+        <span class="material-symbols-outlined text-sm">expand_more</span>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white relative overflow-hidden group card-hover">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Total Active Jobs</p>
+        <div class="flex items-end justify-between">
+          <h3 class="text-3xl font-extrabold text-on-surface">12</h3>
+          <span class="text-tertiary-container text-xs font-bold bg-tertiary-fixed px-2 py-0.5 rounded-full flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-xs">trending_up</span> +2
+          </span>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white relative overflow-hidden group card-hover">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Candidates in Pipeline</p>
+        <div class="flex items-end justify-between">
+          <h3 class="text-3xl font-extrabold text-on-surface">48</h3>
+          <span class="text-tertiary-container text-xs font-bold bg-tertiary-fixed px-2 py-0.5 rounded-full flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-xs">trending_up</span> +12%
+          </span>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white relative overflow-hidden group card-hover">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Interviews Scheduled</p>
+        <div class="flex items-end justify-between">
+          <h3 class="text-3xl font-extrabold text-on-surface">8</h3>
+          <p class="text-[10px] text-on-surface-variant font-medium">4 for today</p>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white relative overflow-hidden group card-hover">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Offer Conversion Rate</p>
+        <div class="flex items-end justify-between">
+          <h3 class="text-3xl font-extrabold text-on-surface">15.4%</h3>
+          <span class="text-on-surface-variant text-xs font-bold bg-surface-container px-2 py-0.5 rounded-full flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-xs">horizontal_rule</span> 0%
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Line Chart -->
+      <div class="col-span-12 lg:col-span-8 bg-surface-container-lowest p-8 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white flex flex-col gap-6">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="text-lg font-bold text-on-surface">Weekly Hiring Activity</h3>
+            <p class="text-sm text-on-surface-variant">Monitoring application trends and interview volume.</p>
+          </div>
+          <div class="flex gap-4">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span><span class="text-xs font-medium text-on-surface-variant">Applications</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span><span class="text-xs font-medium text-on-surface-variant">Interviews</span></div>
+          </div>
+        </div>
+        <div class="flex-1 w-full min-h-[220px] relative flex items-end pb-6">
+          <svg class="w-full h-48" viewBox="0 0 800 200" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="lineGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+                <stop offset="0%" style="stop-color:#3525cd;stop-opacity:1"/>
+                <stop offset="100%" style="stop-color:#712ae2;stop-opacity:1"/>
+              </linearGradient>
+              <linearGradient id="fillGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#3525cd;stop-opacity:0.1"/>
+                <stop offset="100%" style="stop-color:#3525cd;stop-opacity:0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,150 Q100,120 200,140 T400,80 T600,100 T800,40" fill="none" stroke="url(#lineGrad)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M0,150 Q100,120 200,140 T400,80 T600,100 T800,40 L800,200 L0,200Z" fill="url(#fillGrad)"/>
+            <path d="M0,180 Q100,170 200,175 T400,160 T600,150 T800,120" fill="none" stroke="#712ae2" stroke-dasharray="8 4" stroke-width="2.5" opacity="0.5"/>
+            <circle cx="200" cy="140" r="4" fill="#3525cd"/>
+            <circle cx="400" cy="80" r="4" fill="#3525cd"/>
+            <circle cx="600" cy="100" r="4" fill="#3525cd"/>
+            <circle cx="800" cy="40" r="4" fill="#3525cd"/>
+          </svg>
+          <div class="absolute bottom-0 left-0 right-0 flex justify-between text-[10px] text-on-surface-variant font-bold uppercase tracking-wider border-t border-outline-variant/10 pt-2">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="col-span-12 lg:col-span-4 bg-surface-container-low p-6 rounded-2xl flex flex-col gap-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-bold text-on-surface">Recent Activity</h3>
+          <button class="text-xs font-bold text-primary hover:underline" onclick="navigate('notifications')">View All</button>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-surface-container-lowest p-3.5 rounded-xl flex gap-3 shadow-sm hover:translate-x-1 transition-transform cursor-pointer">
+            <div class="w-9 h-9 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary flex-shrink-0">
+              <span class="material-symbols-outlined text-sm">swap_horiz</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Candidate moved stages</p>
+              <p class="text-xs text-on-surface-variant">Sarah Chen → <span class="font-bold text-tertiary">Technical Interview</span></p>
+              <p class="text-[10px] text-outline mt-0.5">2 mins ago</p>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-3.5 rounded-xl flex gap-3 shadow-sm hover:translate-x-1 transition-transform cursor-pointer">
+            <div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary flex-shrink-0">
+              <span class="material-symbols-outlined text-sm">check_circle</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Interview completed</p>
+              <p class="text-xs text-on-surface-variant">Feedback submitted for Senior Product Designer</p>
+              <p class="text-[10px] text-outline mt-0.5">45 mins ago</p>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-3.5 rounded-xl flex gap-3 shadow-sm hover:translate-x-1 transition-transform cursor-pointer">
+            <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary flex-shrink-0">
+              <span class="material-symbols-outlined text-sm">assignment_ind</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">New applications</p>
+              <p class="text-xs text-on-surface-variant">8 new applicants for <span class="font-bold">Backend Engineer</span></p>
+              <p class="text-[10px] text-outline mt-0.5">2 hours ago</p>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-3.5 rounded-xl flex gap-3 shadow-sm hover:translate-x-1 transition-transform cursor-pointer opacity-70">
+            <div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant flex-shrink-0">
+              <span class="material-symbols-outlined text-sm">mail</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-on-surface">Emails scheduled</p>
+              <p class="text-xs text-on-surface-variant">Rejection emails for 12 candidates</p>
+              <p class="text-[10px] text-outline mt-0.5">5 hours ago</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Funnel -->
+      <div class="col-span-12 bg-surface-container-lowest p-8 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white">
+        <div class="mb-6">
+          <h3 class="text-lg font-bold text-on-surface">Hiring Funnel Efficiency</h3>
+          <p class="text-sm text-on-surface-variant">Tracking candidate conversion from application to final selection.</p>
+        </div>
+        <div class="flex items-center justify-center py-6 gap-1 flex-wrap">
+          <div class="flex flex-col items-center group">
+            <div class="h-36 w-44 bg-primary/10 rounded-2xl flex flex-col items-center justify-center border border-primary/20 transition-all group-hover:bg-primary/20 cursor-pointer">
+              <span class="text-3xl font-extrabold text-primary">1,200</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-primary/70">Applied</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-outline-variant text-2xl px-2">double_arrow</span>
+          <div class="flex flex-col items-center group">
+            <div class="h-28 w-36 bg-indigo-100/40 rounded-2xl flex flex-col items-center justify-center border border-indigo-200/50 transition-all group-hover:bg-indigo-100/60 cursor-pointer">
+              <span class="text-2xl font-extrabold text-on-primary-fixed-variant">420</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-on-primary-fixed-variant/70">Screened</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-outline-variant text-2xl px-2">double_arrow</span>
+          <div class="flex flex-col items-center group">
+            <div class="h-20 w-32 bg-secondary-fixed/30 rounded-2xl flex flex-col items-center justify-center border border-secondary-fixed-dim/50 transition-all group-hover:bg-secondary-fixed/50 cursor-pointer">
+              <span class="text-xl font-extrabold text-secondary">85</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-secondary/70">Interviewed</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-outline-variant text-2xl px-2">double_arrow</span>
+          <div class="flex flex-col items-center group">
+            <div class="h-16 w-28 ai-gradient rounded-2xl flex flex-col items-center justify-center shadow-lg transition-transform group-hover:scale-105 cursor-pointer">
+              <span class="text-2xl font-extrabold text-white">48</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">Selected</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-5 border-t border-outline-variant/10 flex items-center justify-between text-xs font-medium flex-wrap gap-3">
+          <div class="flex gap-6 flex-wrap">
+            <div class="flex items-center gap-2"><span class="material-symbols-outlined text-tertiary-container text-sm">verified</span><span class="text-on-surface">4.0% Overall Conversion</span></div>
+            <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-sm">speed</span><span class="text-on-surface">14 Days Avg. Hiring Time</span></div>
+          </div>
+          <p class="text-on-surface-variant italic text-xs">AI Insight: High drop-off at screening. Suggest improving JD clarity.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: CREATE JOB ====================== -->
+  <div id="screen-create-job" class="screen flex-col p-8 max-w-4xl mx-auto w-full space-y-6">
+    <div>
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest text-outline mb-2 font-bold">
+        <span class="material-symbols-outlined text-[12px]">home</span>
+        <span class="material-symbols-outlined text-[12px]">chevron_right</span>
+        <span class="text-primary">Create Job</span>
+      </div>
+      <h2 class="text-2xl font-bold text-on-surface tracking-tight">Create a New Job</h2>
+      <p class="text-on-surface-variant text-sm mt-1">Use AI to generate a compelling job description or fill in details manually.</p>
+    </div>
+
+    <!-- AI Generation Panel -->
+    <div class="bg-surface-container-lowest rounded-2xl p-6 border border-primary/10 shadow-[0_8px_30px_rgba(53,37,205,0.06)]">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-7 h-7 ai-gradient rounded-lg flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+        </div>
+        <h3 class="text-sm font-bold text-on-surface">AI Job Description Generator</h3>
+        <span class="badge-ai text-[10px] font-bold px-2 py-0.5 rounded-full">Beta</span>
+      </div>
+      <textarea class="w-full h-24 bg-surface-container-low rounded-xl p-4 text-sm text-on-surface placeholder:text-outline border-none resize-none" placeholder="Describe the role in a few words… e.g. &quot;Senior React developer with 5 years experience, remote-friendly, startup culture&quot;"></textarea>
+      <div class="flex items-center justify-between mt-3">
+        <div class="flex gap-2 flex-wrap">
+          <span class="tag cursor-pointer hover:bg-surface-container-high transition-colors">🎯 Startup</span>
+          <span class="tag cursor-pointer hover:bg-surface-container-high transition-colors">🌍 Remote</span>
+          <span class="tag cursor-pointer hover:bg-surface-container-high transition-colors">💻 Engineering</span>
+          <span class="tag cursor-pointer hover:bg-surface-container-high transition-colors">🎨 Design</span>
+          <span class="tag cursor-pointer hover:bg-surface-container-high transition-colors">📊 Product</span>
+        </div>
+        <button class="ai-gradient text-white text-xs font-bold px-4 py-2 rounded-lg shadow-md hover:opacity-90 transition-opacity flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">auto_awesome</span> Generate
+        </button>
+      </div>
+    </div>
+
+    <!-- Manual Form -->
+    <div class="bg-surface-container-lowest rounded-2xl p-6 border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-5">
+      <h3 class="text-sm font-bold text-on-surface border-b border-outline-variant/10 pb-3">Job Details</h3>
+      <div class="grid grid-cols-2 gap-5">
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Job Title *</label>
+          <input class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none" placeholder="e.g. Senior UX Designer" value="Senior UX Designer"/>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Department *</label>
+          <select class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none pr-8">
+            <option>Design</option><option>Engineering</option><option>Product</option><option>Marketing</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Location</label>
+          <input class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none" placeholder="Remote / Bangalore / Mumbai" value="Remote – India"/>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Employment Type</label>
+          <select class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none pr-8">
+            <option>Full-Time</option><option>Part-Time</option><option>Contract</option><option>Internship</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Salary Range</label>
+          <input class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none" placeholder="e.g. ₹18–25 LPA" value="₹18 – 25 LPA"/>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Experience Required</label>
+          <select class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none pr-8">
+            <option>0–1 yr</option><option>1–3 yrs</option><option selected>3–5 yrs</option><option>5–8 yrs</option><option>8+ yrs</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Job Description *</label>
+        <textarea class="w-full h-36 bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none resize-none" placeholder="Paste or write your job description here…">We are looking for a talented Senior UX Designer to join our growing product team. You will own end-to-end design for our core hiring platform, working closely with product managers and engineers to craft elegant, data-driven experiences for recruiters across India.</textarea>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Required Skills</label>
+        <div class="flex flex-wrap gap-2 bg-surface-container-low rounded-xl p-3">
+          <span class="flex items-center gap-1 bg-primary-fixed text-on-primary-fixed text-xs font-semibold px-2 py-1 rounded-full">Figma <span class="material-symbols-outlined text-xs cursor-pointer">close</span></span>
+          <span class="flex items-center gap-1 bg-primary-fixed text-on-primary-fixed text-xs font-semibold px-2 py-1 rounded-full">UX Research <span class="material-symbols-outlined text-xs cursor-pointer">close</span></span>
+          <span class="flex items-center gap-1 bg-primary-fixed text-on-primary-fixed text-xs font-semibold px-2 py-1 rounded-full">Prototyping <span class="material-symbols-outlined text-xs cursor-pointer">close</span></span>
+          <input class="border-none bg-transparent text-sm text-on-surface placeholder:text-outline flex-1 min-w-28 outline-none" placeholder="Add skill…"/>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button class="flex-1 py-3 bg-primary-container text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-sm" onclick="navigate('my-jobs')">Publish Job</button>
+        <button class="px-6 py-3 border border-outline-variant/30 text-on-surface-variant font-medium rounded-xl hover:bg-surface-container transition-colors">Save Draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: MY JOBS ====================== -->
+  <div id="screen-my-jobs" class="screen flex-col p-8 max-w-7xl mx-auto w-full space-y-6">
+    <div>
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest text-outline mb-2 font-bold">
+        <span class="material-symbols-outlined text-[12px]">home</span>
+        <span class="material-symbols-outlined text-[12px]">chevron_right</span>
+        <span class="text-primary">My Jobs</span>
+      </div>
+      <div class="flex justify-between items-end">
+        <div>
+          <h2 class="text-3xl font-bold tracking-tight text-on-surface">Active Opportunities</h2>
+          <p class="text-on-surface-variant mt-1 text-sm">Manage your current job listings and track candidate flow.</p>
+        </div>
+        <button class="flex items-center gap-2 px-4 py-2 bg-primary-container text-white text-sm font-semibold rounded-lg shadow-sm hover:opacity-90 transition-opacity" onclick="navigate('create-job')">
+          <span class="material-symbols-outlined text-sm">add</span> New Job
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex gap-3 items-center flex-wrap">
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+        <input class="pl-10 pr-4 py-2 bg-surface-container-lowest rounded-xl text-sm text-on-surface border border-outline-variant/20 w-64" placeholder="Search jobs…"/>
+      </div>
+      <select class="bg-surface-container-lowest rounded-xl px-4 py-2 text-sm text-on-surface border border-outline-variant/20 pr-8">
+        <option>All Departments</option><option>Design</option><option>Engineering</option><option>Product</option>
+      </select>
+      <select class="bg-surface-container-lowest rounded-xl px-4 py-2 text-sm text-on-surface border border-outline-variant/20 pr-8">
+        <option>All Status</option><option>Active</option><option>Paused</option><option>Closed</option>
+      </select>
+      <div class="ml-auto flex items-center gap-2 text-xs text-on-surface-variant font-medium">
+        <span class="material-symbols-outlined text-sm">sort</span> Sort: Most Recent
+      </div>
+    </div>
+
+    <!-- Job Cards -->
+    <div class="space-y-4">
+      <!-- Job 1 -->
+      <div class="bg-surface-container-lowest rounded-2xl p-6 border border-white shadow-[0_4px_20px_rgb(0,0,0,0.04)] card-hover cursor-pointer" onclick="navigate('pipeline')">
+        <div class="flex items-start justify-between">
+          <div class="flex gap-4">
+            <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-primary">design_services</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <h3 class="text-base font-bold text-on-surface">Senior UX Designer</h3>
+                <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Active</span>
+              </div>
+              <p class="text-xs text-on-surface-variant">Design · Remote – India · ₹18–25 LPA · Full-Time</p>
+              <div class="flex gap-2 mt-2">
+                <span class="tag">Figma</span><span class="tag">UX Research</span><span class="tag">Prototyping</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-2xl font-extrabold text-on-surface">32</p>
+            <p class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">Applicants</p>
+          </div>
+        </div>
+        <div class="mt-5 grid grid-cols-4 gap-4">
+          <div class="text-center"><p class="text-sm font-bold text-on-surface">12</p><p class="text-[9px] text-on-surface-variant uppercase tracking-wider">Screening</p></div>
+          <div class="text-center"><p class="text-sm font-bold text-on-surface">8</p><p class="text-[9px] text-on-surface-variant uppercase tracking-wider">Assessment</p></div>
+          <div class="text-center"><p class="text-sm font-bold text-on-surface">6</p><p class="text-[9px] text-on-surface-variant uppercase tracking-wider">Interviews</p></div>
+          <div class="text-center"><p class="text-sm font-bold text-on-surface">6</p><p class="text-[9px] text-on-surface-variant uppercase tracking-wider">Final Round</p></div>
+        </div>
+        <div class="mt-4 progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+        <div class="flex items-center justify-between mt-3">
+          <p class="text-[10px] text-outline">Posted 12 days ago · Closes in 18 days</p>
+          <div class="flex gap-2">
+            <button class="text-xs font-bold text-primary hover:underline" onclick="event.stopPropagation();navigate('pipeline')">View Pipeline →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job 2 -->
+      <div class="bg-surface-container-lowest rounded-2xl p-6 border border-white shadow-[0_4px_20px_rgb(0,0,0,0.04)] card-hover cursor-pointer">
+        <div class="flex items-start justify-between">
+          <div class="flex gap-4">
+            <div class="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-secondary">code</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <h3 class="text-base font-bold text-on-surface">Backend Engineer – Node.js</h3>
+                <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Active</span>
+              </div>
+              <p class="text-xs text-on-surface-variant">Engineering · Bangalore · ₹22–32 LPA · Full-Time</p>
+              <div class="flex gap-2 mt-2">
+                <span class="tag">Node.js</span><span class="tag">PostgreSQL</span><span class="tag">AWS</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-2xl font-extrabold text-on-surface">58</p>
+            <p class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">Applicants</p>
+          </div>
+        </div>
+        <div class="mt-4 progress-bar"><div class="progress-fill" style="width:82%"></div></div>
+        <div class="flex items-center justify-between mt-3">
+          <p class="text-[10px] text-outline">Posted 5 days ago · Closes in 25 days</p>
+          <button class="text-xs font-bold text-primary hover:underline">View Pipeline →</button>
+        </div>
+      </div>
+
+      <!-- Job 3 -->
+      <div class="bg-surface-container-lowest rounded-2xl p-6 border border-white shadow-[0_4px_20px_rgb(0,0,0,0.04)] card-hover cursor-pointer opacity-60">
+        <div class="flex items-start justify-between">
+          <div class="flex gap-4">
+            <div class="w-12 h-12 rounded-xl bg-outline/10 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-outline">trending_up</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <h3 class="text-base font-bold text-on-surface">Growth Marketing Manager</h3>
+                <span class="chip-warn text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Paused</span>
+              </div>
+              <p class="text-xs text-on-surface-variant">Marketing · Remote · ₹14–20 LPA · Full-Time</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-2xl font-extrabold text-on-surface">19</p>
+            <p class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">Applicants</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-4">
+          <p class="text-[10px] text-outline">Paused 3 days ago</p>
+          <button class="text-xs font-bold text-outline hover:underline">Resume Job</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: PIPELINE (KANBAN) ====================== -->
+  <div id="screen-pipeline" class="screen flex-col p-8 min-h-full">
+    <div class="mb-6">
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest text-outline mb-2 font-bold">
+        <span class="material-symbols-outlined text-[12px]">home</span>
+        <span class="material-symbols-outlined text-[12px]">chevron_right</span>
+        <a class="hover:text-primary cursor-pointer" onclick="navigate('my-jobs')">My Jobs</a>
+        <span class="material-symbols-outlined text-[12px]">chevron_right</span>
+        <span class="text-primary">Pipeline</span>
+      </div>
+      <div class="flex justify-between items-end">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <h2 class="text-2xl font-bold tracking-tight text-on-surface">Candidate Pipeline</h2>
+            <span class="text-xs text-outline bg-surface-container px-2 py-0.5 rounded-lg font-medium">Senior UX Designer · #4402</span>
+          </div>
+          <p class="text-on-surface-variant text-sm">Manage 48 active applicants across 4 stages</p>
+        </div>
+        <button class="flex items-center gap-2 px-4 py-2 bg-primary-container text-white text-sm font-semibold rounded-lg shadow-sm hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-sm">person_add</span> Add Candidate
+        </button>
+      </div>
+    </div>
+
+    <!-- Kanban Board -->
+    <div class="flex gap-5 overflow-x-auto pb-8 flex-1">
+      <!-- Column 1: Screening -->
+      <div class="stage-col flex-shrink-0">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+            <h3 class="text-sm font-bold text-on-surface">Resume Screening</h3>
+            <span class="bg-surface-container px-2 py-0.5 rounded text-[10px] font-bold text-outline">12</span>
+          </div>
+          <button class="p-1 hover:bg-surface-container rounded-md"><span class="material-symbols-outlined text-lg text-outline">more_horiz</span></button>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-primary/10 group">
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">SJ</div>
+                <div>
+                  <h4 class="text-sm font-bold text-on-surface leading-none">Sarah Jenkins</h4>
+                  <p class="text-[10px] text-on-surface-variant mt-0.5">Applied 2h ago</p>
+                </div>
+              </div>
+              <span class="badge-ai text-xs font-bold px-2 py-0.5 rounded-lg">88%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <span class="tag">Figma</span><span class="tag">Prototyping</span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10">
+              <button class="text-xs font-bold text-primary hover:underline">View Profile</button>
+              <div class="flex gap-1">
+                <button class="p-1 rounded-md hover:bg-surface-container text-outline transition-colors"><span class="material-symbols-outlined text-sm">thumb_up</span></button>
+                <button class="p-1 rounded-md hover:bg-error-container text-outline transition-colors"><span class="material-symbols-outlined text-sm">thumb_down</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-primary/10">
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary text-xs font-bold flex-shrink-0">RP</div>
+                <div>
+                  <h4 class="text-sm font-bold text-on-surface leading-none">Raj Patel</h4>
+                  <p class="text-[10px] text-on-surface-variant mt-0.5">Applied 5h ago</p>
+                </div>
+              </div>
+              <span class="badge-ai text-xs font-bold px-2 py-0.5 rounded-lg">74%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <span class="tag">Sketch</span><span class="tag">User Testing</span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10">
+              <button class="text-xs font-bold text-primary hover:underline">View Profile</button>
+              <div class="flex gap-1">
+                <button class="p-1 rounded-md hover:bg-surface-container text-outline transition-colors"><span class="material-symbols-outlined text-sm">thumb_up</span></button>
+                <button class="p-1 rounded-md hover:bg-error-container text-outline transition-colors"><span class="material-symbols-outlined text-sm">thumb_down</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-primary/10">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="ai-indicator h-6"></div>
+              <div>
+                <h4 class="text-sm font-bold text-on-surface">Meera Nair</h4>
+                <p class="text-[10px] text-on-surface-variant">AI Recommended · 1 day ago</p>
+              </div>
+              <span class="ml-auto badge-ai text-xs font-bold px-2 py-0.5 rounded-lg">95%</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3"><span class="tag">Figma</span><span class="tag">Design Systems</span><span class="tag">Research</span></div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10">
+              <button class="text-xs font-bold text-primary hover:underline">View Profile</button>
+              <div class="flex gap-1">
+                <button class="p-1 rounded-md hover:bg-surface-container text-outline transition-colors"><span class="material-symbols-outlined text-sm">thumb_up</span></button>
+                <button class="p-1 rounded-md hover:bg-error-container text-outline transition-colors"><span class="material-symbols-outlined text-sm">thumb_down</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 2: Assessment -->
+      <div class="stage-col flex-shrink-0">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <h3 class="text-sm font-bold text-on-surface">Skills Assessment</h3>
+            <span class="bg-surface-container px-2 py-0.5 rounded text-[10px] font-bold text-outline">8</span>
+          </div>
+          <button class="p-1 hover:bg-surface-container rounded-md"><span class="material-symbols-outlined text-lg text-outline">more_horiz</span></button>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-primary/10">
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary text-xs font-bold flex-shrink-0">AC</div>
+                <div>
+                  <h4 class="text-sm font-bold text-on-surface leading-none">Aarav Chopra</h4>
+                  <p class="text-[10px] text-on-surface-variant mt-0.5">Test sent 1d ago</p>
+                </div>
+              </div>
+              <span class="chip-warn text-[9px] font-bold px-2 py-0.5 rounded-full">Pending</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3"><span class="tag">Figma</span><span class="tag">Motion</span></div>
+            <div class="progress-bar mb-2"><div class="progress-fill" style="width:30%"></div></div>
+            <p class="text-[10px] text-on-surface-variant">Assessment 30% complete</p>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10 mt-2">
+              <button class="text-xs font-bold text-primary hover:underline">View Profile</button>
+              <button class="text-xs text-outline hover:text-on-surface">Send reminder</button>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-primary/10">
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">PV</div>
+                <div>
+                  <h4 class="text-sm font-bold text-on-surface leading-none">Priya Verma</h4>
+                  <p class="text-[10px] text-on-surface-variant mt-0.5">Completed 3h ago</p>
+                </div>
+              </div>
+              <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full">Done</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3"><span class="tag">UX</span><span class="tag">Research</span></div>
+            <div class="progress-bar mb-2"><div class="progress-fill" style="width:100%"></div></div>
+            <p class="text-[10px] text-on-surface-variant font-semibold text-tertiary-container">Score: 91/100</p>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10 mt-2">
+              <button class="text-xs font-bold text-primary hover:underline">View Profile</button>
+              <button class="text-xs text-outline hover:text-on-surface">Move →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Interview -->
+      <div class="stage-col flex-shrink-0">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-secondary"></span>
+            <h3 class="text-sm font-bold text-on-surface">Technical Interview</h3>
+            <span class="bg-surface-container px-2 py-0.5 rounded text-[10px] font-bold text-outline">6</span>
+          </div>
+          <button class="p-1 hover:bg-surface-container rounded-md"><span class="material-symbols-outlined text-lg text-outline">more_horiz</span></button>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-secondary/20">
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary text-xs font-bold flex-shrink-0">SC</div>
+                <div>
+                  <h4 class="text-sm font-bold text-on-surface leading-none">Sarah Chen</h4>
+                  <p class="text-[10px] text-on-surface-variant mt-0.5">Interview: Today 3pm</p>
+                </div>
+              </div>
+              <span class="chip-warn text-[9px] font-bold px-2 py-0.5 rounded-full">Today</span>
+            </div>
+            <div class="bg-surface-container-low rounded-lg p-2 mb-3 text-xs">
+              <p class="text-on-surface-variant">Interviewer: <span class="font-semibold text-on-surface">Rahul S.</span></p>
+              <p class="text-on-surface-variant">Duration: <span class="font-semibold text-on-surface">60 min</span></p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10">
+              <button class="text-xs font-bold text-primary hover:underline">View Profile</button>
+              <button class="text-xs text-outline hover:text-on-surface">Add feedback</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 4: Final Round -->
+      <div class="stage-col flex-shrink-0">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+            <h3 class="text-sm font-bold text-on-surface">Final Round</h3>
+            <span class="bg-surface-container px-2 py-0.5 rounded text-[10px] font-bold text-outline">6</span>
+          </div>
+          <button class="p-1 hover:bg-surface-container rounded-md"><span class="material-symbols-outlined text-lg text-outline">more_horiz</span></button>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm kanban-card hover:shadow-md transition-shadow border border-transparent hover:border-primary/20 relative overflow-hidden">
+            <div class="absolute top-0 left-0 bottom-0 w-0.5 ai-gradient"></div>
+            <div class="flex justify-between items-start mb-3 pl-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full ai-gradient flex items-center justify-center text-white text-xs font-bold flex-shrink-0">KM</div>
+                <div>
+                  <h4 class="text-sm font-bold text-on-surface leading-none">Kavya Mehta</h4>
+                  <p class="text-[10px] text-on-surface-variant mt-0.5">Top Candidate · AI Pick</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-white ai-gradient px-2 py-0.5 rounded-lg">97%</span>
+            </div>
+            <div class="flex gap-2 pl-2 mb-3">
+              <button class="flex-1 py-1.5 bg-primary-container text-white text-xs font-bold rounded-lg hover:opacity-90 transition-opacity">Send Offer</button>
+              <button class="px-3 py-1.5 border border-outline-variant/30 text-xs font-medium rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant">Reject</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 5: Offer -->
+      <div class="stage-col flex-shrink-0">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+            <h3 class="text-sm font-bold text-on-surface">Offer Extended</h3>
+            <span class="bg-surface-container px-2 py-0.5 rounded text-[10px] font-bold text-outline">2</span>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-tertiary-fixed/50">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary text-xs font-bold flex-shrink-0">AK</div>
+              <div>
+                <h4 class="text-sm font-bold text-on-surface leading-none">Ananya Kumar</h4>
+                <p class="text-[10px] text-on-surface-variant mt-0.5">Offer sent 2d ago</p>
+              </div>
+            </div>
+            <div class="bg-tertiary-fixed/30 rounded-lg p-2 text-xs mb-3">
+              <p class="text-tertiary font-semibold">₹22 LPA · Awaiting response</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant/10">
+              <button class="text-xs font-bold text-primary hover:underline">View Offer</button>
+              <span class="text-[10px] text-outline">Expires in 3 days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: CONFIGURE ROUNDS ====================== -->
+  <div id="screen-configure" class="screen flex-col p-8 max-w-4xl mx-auto w-full space-y-6">
+    <div>
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest text-outline mb-2 font-bold">
+        <span class="material-symbols-outlined text-[12px]">home</span>
+        <span class="material-symbols-outlined text-[12px]">chevron_right</span>
+        <span class="text-primary">Configure Rounds</span>
+      </div>
+      <h2 class="text-2xl font-bold text-on-surface tracking-tight">Configure Hiring Rounds</h2>
+      <p class="text-on-surface-variant text-sm mt-1">Define and customise interview stages for your hiring process.</p>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl p-6 border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-on-surface">Senior UX Designer – Hiring Pipeline</h3>
+        <button class="flex items-center gap-1.5 text-xs font-bold text-primary hover:bg-primary/5 px-3 py-2 rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-sm">add</span> Add Stage
+        </button>
+      </div>
+
+      <!-- Stages -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl group">
+          <div class="w-8 h-8 rounded-lg bg-yellow-100 flex items-center justify-center text-yellow-600 font-bold text-sm flex-shrink-0">1</div>
+          <div class="flex-1">
+            <p class="text-sm font-bold text-on-surface">Resume Screening</p>
+            <p class="text-xs text-on-surface-variant">AI-powered screening with manual override · Automated</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full">AI Enabled</span>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">edit</span></button>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">drag_indicator</span></button>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl">
+          <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm flex-shrink-0">2</div>
+          <div class="flex-1">
+            <p class="text-sm font-bold text-on-surface">Skills Assessment</p>
+            <p class="text-xs text-on-surface-variant">Timed design challenge · 72h deadline</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="chip-neutral text-[9px] font-bold px-2 py-0.5 rounded-full">Manual</span>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">edit</span></button>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">drag_indicator</span></button>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl">
+          <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 font-bold text-sm flex-shrink-0">3</div>
+          <div class="flex-1">
+            <p class="text-sm font-bold text-on-surface">Technical Interview</p>
+            <p class="text-xs text-on-surface-variant">1:1 video call with panel · 60 min</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="chip-neutral text-[9px] font-bold px-2 py-0.5 rounded-full">Manual</span>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">edit</span></button>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">drag_indicator</span></button>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 p-4 bg-surface-container-low rounded-xl">
+          <div class="w-8 h-8 rounded-xl ai-gradient flex items-center justify-center text-white font-bold text-sm flex-shrink-0">4</div>
+          <div class="flex-1">
+            <p class="text-sm font-bold text-on-surface">Final Round & Offer</p>
+            <p class="text-xs text-on-surface-variant">Culture fit + compensation discussion · Decision stage</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full">Decision</span>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">edit</span></button>
+            <button class="p-1.5 hover:bg-surface-container rounded-lg transition-colors text-outline"><span class="material-symbols-outlined text-sm">drag_indicator</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-4 border-t border-outline-variant/10">
+        <button class="px-5 py-2.5 bg-primary-container text-white font-bold rounded-xl text-sm hover:opacity-90 transition-opacity shadow-sm">Save Configuration</button>
+        <button class="px-5 py-2.5 border border-outline-variant/30 text-on-surface-variant font-medium rounded-xl text-sm hover:bg-surface-container transition-colors">Use as Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: INTERVIEWERS ====================== -->
+  <div id="screen-interviewers" class="screen flex-col p-8 max-w-7xl mx-auto w-full space-y-6">
+    <div>
+      <h2 class="text-2xl font-bold text-on-surface tracking-tight">Interviewer Directory</h2>
+      <p class="text-on-surface-variant text-sm mt-1">Manage your panel of interviewers and their availability.</p>
+    </div>
+
+    <div class="flex gap-3 items-center">
+      <div class="relative flex-1 max-w-sm">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+        <input class="pl-10 pr-4 py-2 bg-surface-container-lowest rounded-xl text-sm text-on-surface border border-outline-variant/20 w-full" placeholder="Search interviewers…"/>
+      </div>
+      <select class="bg-surface-container-lowest rounded-xl px-4 py-2 text-sm text-on-surface border border-outline-variant/20 pr-8">
+        <option>All Departments</option><option>Design</option><option>Engineering</option>
+      </select>
+      <button class="ml-auto flex items-center gap-2 px-4 py-2 bg-primary-container text-white text-sm font-semibold rounded-lg shadow-sm hover:opacity-90 transition-opacity">
+        <span class="material-symbols-outlined text-sm">person_add</span> Add Interviewer
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Interviewer cards -->
+      <div class="bg-surface-container-lowest rounded-2xl p-5 border border-white shadow-[0_4px_20px_rgb(0,0,0,0.04)] card-hover">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl ai-gradient flex items-center justify-center text-white font-bold flex-shrink-0">RS</div>
+            <div>
+              <p class="text-sm font-bold text-on-surface">Rahul Sharma</p>
+              <p class="text-xs text-on-surface-variant">Lead Designer</p>
+            </div>
+          </div>
+          <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full">Available</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-on-surface-variant">Interviews done</span><span class="font-bold text-on-surface">24</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant">Avg. rating</span><span class="font-bold text-tertiary-container">4.8 ⭐</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant">Speciality</span><span class="font-semibold text-on-surface">UX, Product</span></div>
+        </div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-outline-variant/10">
+          <button class="flex-1 py-1.5 text-xs font-bold text-primary border border-primary/20 rounded-lg hover:bg-primary/5 transition-colors">Assign</button>
+          <button class="px-3 py-1.5 text-xs font-medium text-outline border border-outline-variant/20 rounded-lg hover:bg-surface-container transition-colors">Profile</button>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-2xl p-5 border border-white shadow-[0_4px_20px_rgb(0,0,0,0.04)] card-hover">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-secondary/20 flex items-center justify-center text-secondary font-bold flex-shrink-0">PK</div>
+            <div>
+              <p class="text-sm font-bold text-on-surface">Pooja Krishnan</p>
+              <p class="text-xs text-on-surface-variant">Senior Engineer</p>
+            </div>
+          </div>
+          <span class="chip-warn text-[9px] font-bold px-2 py-0.5 rounded-full">Busy</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-on-surface-variant">Interviews done</span><span class="font-bold text-on-surface">18</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant">Avg. rating</span><span class="font-bold text-tertiary-container">4.6 ⭐</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant">Speciality</span><span class="font-semibold text-on-surface">Backend, System Design</span></div>
+        </div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-outline-variant/10">
+          <button class="flex-1 py-1.5 text-xs font-bold text-outline border border-outline-variant/20 rounded-lg cursor-not-allowed opacity-60">Assign</button>
+          <button class="px-3 py-1.5 text-xs font-medium text-outline border border-outline-variant/20 rounded-lg hover:bg-surface-container transition-colors">Profile</button>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-2xl p-5 border border-white shadow-[0_4px_20px_rgb(0,0,0,0.04)] card-hover">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary font-bold flex-shrink-0">AM</div>
+            <div>
+              <p class="text-sm font-bold text-on-surface">Arjun Menon</p>
+              <p class="text-xs text-on-surface-variant">Product Manager</p>
+            </div>
+          </div>
+          <span class="chip-success text-[9px] font-bold px-2 py-0.5 rounded-full">Available</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-on-surface-variant">Interviews done</span><span class="font-bold text-on-surface">31</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant">Avg. rating</span><span class="font-bold text-tertiary-container">4.9 ⭐</span></div>
+          <div class="flex justify-between"><span class="text-on-surface-variant">Speciality</span><span class="font-semibold text-on-surface">Product, Strategy</span></div>
+        </div>
+        <div class="flex gap-2 mt-4 pt-4 border-t border-outline-variant/10">
+          <button class="flex-1 py-1.5 text-xs font-bold text-primary border border-primary/20 rounded-lg hover:bg-primary/5 transition-colors">Assign</button>
+          <button class="px-3 py-1.5 text-xs font-medium text-outline border border-outline-variant/20 rounded-lg hover:bg-surface-container transition-colors">Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: COMPANY PROFILE ====================== -->
+  <div id="screen-company-profile" class="screen flex-col p-8 max-w-4xl mx-auto w-full space-y-6">
+    <div>
+      <h2 class="text-2xl font-bold text-on-surface tracking-tight">Company Profile</h2>
+      <p class="text-on-surface-variant text-sm mt-1">Manage your employer brand and company information.</p>
+    </div>
+
+    <!-- Cover + Logo -->
+    <div class="bg-surface-container-lowest rounded-2xl overflow-hidden border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+      <div class="h-32 ai-gradient relative flex items-end p-4">
+        <button class="absolute top-4 right-4 bg-white/20 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-white/30 transition-colors">
+          <span class="material-symbols-outlined text-sm">edit</span> Edit Cover
+        </button>
+      </div>
+      <div class="px-6 pb-6">
+        <div class="flex items-end gap-4 -mt-8 mb-5">
+          <div class="w-16 h-16 rounded-2xl bg-surface-container-lowest border-4 border-white shadow-lg ai-gradient flex items-center justify-center text-white text-xl font-bold flex-shrink-0">S</div>
+          <div class="pb-2">
+            <h3 class="text-lg font-bold text-on-surface">SuperDriven Technologies</h3>
+            <p class="text-xs text-on-surface-variant">SaaS · 51–200 employees · Bengaluru, India</p>
+          </div>
+          <button class="ml-auto mt-2 px-4 py-2 border border-outline-variant/30 text-sm font-medium text-on-surface-variant rounded-lg hover:bg-surface-container transition-colors">Edit Profile</button>
+        </div>
+        <div class="grid grid-cols-2 gap-5">
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Company Name</label>
+            <input class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none" value="SuperDriven Technologies"/>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Industry</label>
+            <select class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none pr-8">
+              <option>SaaS / Technology</option><option>Fintech</option><option>E-Commerce</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Company Size</label>
+            <select class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none pr-8">
+              <option>51–200</option><option>1–10</option><option>11–50</option><option>201–500</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">Website</label>
+            <input class="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none" value="https://superdriven.ai"/>
+          </div>
+          <div class="col-span-2">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block mb-1.5">About the Company</label>
+            <textarea class="w-full h-24 bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface border-none resize-none">SuperDriven is an AI-first hiring platform built to help fast-growing companies find and hire exceptional talent — faster, smarter, and with less bias.</textarea>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-5 pt-5 border-t border-outline-variant/10">
+          <button class="px-5 py-2.5 bg-primary-container text-white font-bold rounded-xl text-sm hover:opacity-90 transition-opacity shadow-sm">Save Changes</button>
+          <button class="px-5 py-2.5 border border-outline-variant/30 text-on-surface-variant font-medium rounded-xl text-sm hover:bg-surface-container transition-colors">Discard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================== SCREEN: NOTIFICATIONS ====================== -->
+  <div id="screen-notifications" class="screen flex-col p-8 max-w-3xl mx-auto w-full space-y-6">
+    <div class="flex justify-between items-center">
+      <div>
+        <h2 class="text-2xl font-bold text-on-surface tracking-tight">Notification Center</h2>
+        <p class="text-on-surface-variant text-sm mt-1">Stay updated on your hiring activity.</p>
+      </div>
+      <button class="text-xs font-bold text-primary hover:underline">Mark all as read</button>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="flex gap-2">
+      <button class="px-4 py-2 bg-primary-container text-white text-xs font-bold rounded-lg">All (12)</button>
+      <button class="px-4 py-2 bg-surface-container text-on-surface-variant text-xs font-medium rounded-lg hover:bg-surface-container-high transition-colors">Unread (4)</button>
+      <button class="px-4 py-2 bg-surface-container text-on-surface-variant text-xs font-medium rounded-lg hover:bg-surface-container-high transition-colors">Mentions</button>
+      <button class="px-4 py-2 bg-surface-container text-on-surface-variant text-xs font-medium rounded-lg hover:bg-surface-container-high transition-colors">AI Insights</button>
+    </div>
+
+    <div class="space-y-3">
+      <!-- Unread notifications -->
+      <div class="bg-primary-fixed/20 rounded-2xl p-4 border-l-2 border-primary flex gap-4 cursor-pointer hover:bg-primary-fixed/30 transition-colors">
+        <div class="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-tertiary text-sm">swap_horiz</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">Sarah Chen moved to Technical Interview</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Candidate automatically advanced after passing skills assessment with 91% score.</p>
+          <p class="text-[10px] text-outline mt-1.5 font-medium">2 minutes ago · Senior UX Designer</p>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0"></span>
+      </div>
+
+      <div class="bg-primary-fixed/20 rounded-2xl p-4 border-l-2 border-primary flex gap-4 cursor-pointer hover:bg-primary-fixed/30 transition-colors">
+        <div class="w-10 h-10 rounded-full ai-gradient flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-white text-sm" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">AI found 3 new matching candidates</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Based on your job requirements for Backend Engineer, AI has surfaced 3 high-fit candidates.</p>
+          <p class="text-[10px] text-outline mt-1.5 font-medium">15 minutes ago · Backend Engineer – Node.js</p>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0"></span>
+      </div>
+
+      <div class="bg-primary-fixed/20 rounded-2xl p-4 border-l-2 border-primary flex gap-4 cursor-pointer hover:bg-primary-fixed/30 transition-colors">
+        <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-on-error-container text-sm">schedule</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">Interview reminder: Today at 3:00 PM</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Technical interview with Sarah Chen. Interviewer: Rahul Sharma.</p>
+          <p class="text-[10px] text-outline mt-1.5 font-medium">1 hour ago · Senior UX Designer</p>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0"></span>
+      </div>
+
+      <div class="bg-primary-fixed/20 rounded-2xl p-4 border-l-2 border-primary flex gap-4 cursor-pointer hover:bg-primary-fixed/30 transition-colors">
+        <div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-secondary text-sm">check_circle</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">Offer accepted by Ananya Kumar</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Offer of ₹22 LPA for Senior UX Designer has been accepted!</p>
+          <p class="text-[10px] text-outline mt-1.5 font-medium">2 hours ago · Senior UX Designer</p>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0"></span>
+      </div>
+
+      <!-- Read notifications -->
+      <div class="bg-surface-container-lowest rounded-2xl p-4 flex gap-4 cursor-pointer hover:bg-surface-container-low transition-colors opacity-75">
+        <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-on-surface-variant text-sm">assignment_ind</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">8 new applications received</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Backend Engineer – Node.js received 8 new applications in the last 24 hours.</p>
+          <p class="text-[10px] text-outline mt-1.5 font-medium">5 hours ago</p>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-2xl p-4 flex gap-4 cursor-pointer hover:bg-surface-container-low transition-colors opacity-75">
+        <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-on-surface-variant text-sm">mail</span>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-on-surface">Rejection emails scheduled</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">12 personalised rejection emails have been queued to send tomorrow at 10 AM.</p>
+          <p class="text-[10px] text-outline mt-1.5 font-medium">Yesterday · 3:20 PM</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main wrapper -->
+
+<!-- FAB -->
+<div class="fab">
+  <div class="fab-btn ai-gradient relative group" onclick="navigate('create-job')">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+    <span class="tooltip">AI Recommend</span>
+  </div>
+</div>
+
+<script>
+  const screens = ['dashboard','create-job','my-jobs','pipeline','configure','interviewers','company-profile','notifications'];
+
+  function navigate(id) {
+    screens.forEach(s => {
+      const el = document.getElementById('screen-' + s);
+      if (el) el.classList.remove('active');
+    });
+    const target = document.getElementById('screen-' + id);
+    if (target) target.classList.add('active');
+
+    // Update nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.classList.remove('active');
+      if (link.dataset.screen === id) link.classList.add('active');
+    });
+
+    // Scroll to top
+    window.scrollTo(0, 0);
+  }
+
+  // Init: activate dashboard nav link
+  navigate('dashboard');
+</script>
+</body>
+</html>
